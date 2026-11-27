@@ -11,11 +11,16 @@ export interface WebRTCConfig {
   onSendSignal: (signal: WebRTCSignalPayload) => void;
   onRttUpdate?: (rttMs: number) => void;
   onStreamStats?: (stats: WebRTCStreamStats) => void;
+  onFileDataChannelOpen?: () => void;
+  onFileDataChannelClose?: () => void;
+  onBinaryDataMessage?: (data: Uint8Array) => void;
+  onFileChannelBufferedAmountLow?: () => void;
 }
 
 export class WebRTCManager {
   private pc: RTCPeerConnection | null = null;
   private dataChannel: RTCDataChannel | null = null;
+  private fileChannel: RTCDataChannel | null = null;
   private config: WebRTCConfig;
   private localParticipantId: string = '';
   private remoteParticipantId: string = '';
@@ -297,12 +302,53 @@ export class WebRTCManager {
         ordered: true,
       });
       this.setupDataChannel(this.dataChannel);
+
+      try {
+        this.fileChannel = this.pc.createDataChannel('duowatch-file', {
+          ordered: true,
+        });
+        this.setupFileDataChannel(this.fileChannel);
+      } catch (err) {
+        console.warn('Could not create duowatch-file DataChannel:', err);
+      }
     } else {
       this.pc.ondatachannel = (event) => {
-        this.dataChannel = event.channel;
-        this.setupDataChannel(this.dataChannel);
+        if (event.channel.label === 'duowatch-file') {
+          this.setupFileDataChannel(event.channel);
+        } else {
+          this.dataChannel = event.channel;
+          this.setupDataChannel(this.dataChannel);
+        }
       };
     }
+  }
+
+  private setupFileDataChannel(channel: RTCDataChannel) {
+    this.fileChannel = channel;
+    channel.binaryType = 'arraybuffer';
+    try {
+      channel.bufferedAmountLowThreshold = 256 * 1024;
+    } catch { }
+
+    channel.onopen = () => {
+      console.log('[DuoWatch WebRTC] File DataChannel opened');
+      this.config.onFileDataChannelOpen?.();
+    };
+
+    channel.onclose = () => {
+      console.log('[DuoWatch WebRTC] File DataChannel closed');
+      this.config.onFileDataChannelClose?.();
+    };
+
+    channel.onbufferedamountlow = () => {
+      this.config.onFileChannelBufferedAmountLow?.();
+    };
+
+    channel.onmessage = (event) => {
+      if (event.data instanceof ArrayBuffer) {
+        this.config.onBinaryDataMessage?.(new Uint8Array(event.data));
+      }
+    };
   }
 
   private setupDataChannel(channel: RTCDataChannel) {
@@ -732,6 +778,26 @@ export class WebRTCManager {
     return false;
   }
 
+  public sendBinaryData(data: Uint8Array): boolean {
+    if (this.fileChannel && this.fileChannel.readyState === 'open') {
+      try {
+        this.fileChannel.send(data as any);
+        return true;
+      } catch (err) {
+        console.error('Failed to send file channel binary message:', err);
+      }
+    }
+    return false;
+  }
+
+  public getFileChannelBufferedAmount(): number {
+    return this.fileChannel?.bufferedAmount || 0;
+  }
+
+  public isFileChannelOpen(): boolean {
+    return Boolean(this.fileChannel && this.fileChannel.readyState === 'open');
+  }
+
   private startRttPing() {
     this.stopRttPing();
     this.pingInterval = window.setInterval(() => {
@@ -761,6 +827,7 @@ export class WebRTCManager {
       hasRemoteVideoTrack: this.remoteMediaStream.getVideoTracks().some(t => t.readyState === 'live'),
       hasRemoteAudioTrack: this.remoteMediaStream.getAudioTracks().some(t => t.readyState === 'live'),
       codec: this.negotiatedCodec || undefined,
+      isFileChannelOpen: Boolean(this.fileChannel && this.fileChannel.readyState === 'open'),
     };
   }
 
@@ -780,6 +847,12 @@ export class WebRTCManager {
         this.dataChannel.close();
       } catch { }
       this.dataChannel = null;
+    }
+    if (this.fileChannel) {
+      try {
+        this.fileChannel.close();
+      } catch { }
+      this.fileChannel = null;
     }
     if (this.pc) {
       try {

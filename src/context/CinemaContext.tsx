@@ -55,6 +55,11 @@ interface CinemaContextValue {
   isPlayerMuted: boolean;
   setPlayerVolume: (volume: number) => void;
   togglePlayerMute: () => void;
+  sendBinaryData: (data: Uint8Array) => boolean;
+  sendSyncMessage: (payload: SyncMessagePayload) => boolean;
+  registerBinaryHandler: (handler: (data: Uint8Array) => void) => () => void;
+  registerSyncHandler: (type: string, handler: (payload: SyncMessagePayload) => void) => () => void;
+  isFileChannelOpen: boolean;
 }
 
 const CinemaContext = createContext<CinemaContextValue | null>(null);
@@ -82,6 +87,9 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [cinemaLights, setCinemaLightsState] = useState<boolean>(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState<boolean>(false);
+  const [isFileChannelOpen, setIsFileChannelOpen] = useState<boolean>(false);
+  const binaryHandlersRef = useRef<Set<(data: Uint8Array) => void>>(new Set());
+  const syncHandlersRef = useRef<Map<string, Set<(payload: SyncMessagePayload) => void>>>(new Map());
 
   // Local Player Volume & Mute (Range 0-100, independent per participant)
   const [playerVolume, setPlayerVolumeState] = useState<number>(() => {
@@ -269,6 +277,14 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
         break;
     }
+
+    // Forward to any registered sync message subscribers
+    const handlers = syncHandlersRef.current.get(payload.type);
+    if (handlers) {
+      handlers.forEach(fn => {
+        try { fn(payload); } catch (e) { console.warn('Sync handler error:', e); }
+      });
+    }
   }, [myParticipantId, setMediaState]);
 
   // Join cinema room session
@@ -339,6 +355,17 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
       },
       onDataChannelClose: () => { },
+      onFileDataChannelOpen: () => {
+        setIsFileChannelOpen(true);
+      },
+      onFileDataChannelClose: () => {
+        setIsFileChannelOpen(false);
+      },
+      onBinaryDataMessage: (data) => {
+        binaryHandlersRef.current.forEach(fn => {
+          try { fn(data); } catch (e) { console.warn('Binary handler error:', e); }
+        });
+      },
       onDataMessage: handleDataMessage,
       onRemoteMediaStream: (stream) => {
         setRemoteMediaStream(stream);
@@ -469,6 +496,9 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       webrtcRef.current = null;
     }
     lastConnectionStatusRef.current = 'idle';
+    setIsFileChannelOpen(false);
+    binaryHandlersRef.current.clear();
+    syncHandlersRef.current.clear();
     setStreamStats(null);
     setSession(null);
     setParticipants([]);
@@ -732,6 +762,39 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return () => clearInterval(interval);
   }, [reactions.length]);
 
+  const sendBinaryData = useCallback((data: Uint8Array): boolean => {
+    return webrtcRef.current ? webrtcRef.current.sendBinaryData(data) : false;
+  }, []);
+
+  const sendSyncMessage = useCallback((payload: SyncMessagePayload): boolean => {
+    return webrtcRef.current ? webrtcRef.current.sendDataMessage(payload) : false;
+  }, []);
+
+  const registerBinaryHandler = useCallback((handler: (data: Uint8Array) => void): () => void => {
+    binaryHandlersRef.current.add(handler);
+    return () => {
+      binaryHandlersRef.current.delete(handler);
+    };
+  }, []);
+
+  const registerSyncHandler = useCallback((type: string, handler: (payload: SyncMessagePayload) => void): () => void => {
+    let set = syncHandlersRef.current.get(type);
+    if (!set) {
+      set = new Set();
+      syncHandlersRef.current.set(type, set);
+    }
+    set.add(handler);
+    return () => {
+      const currentSet = syncHandlersRef.current.get(type);
+      if (currentSet) {
+        currentSet.delete(handler);
+        if (currentSet.size === 0) {
+          syncHandlersRef.current.delete(type);
+        }
+      }
+    };
+  }, []);
+
   return (
     <CinemaContext.Provider
       value={{
@@ -772,6 +835,11 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         isPlayerMuted,
         setPlayerVolume,
         togglePlayerMute,
+        sendBinaryData,
+        sendSyncMessage,
+        registerBinaryHandler,
+        registerSyncHandler,
+        isFileChannelOpen,
       }}
     >
       {children}

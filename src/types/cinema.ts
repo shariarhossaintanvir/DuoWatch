@@ -1,5 +1,7 @@
 export type MovieMode = 'youtube' | 'local' | 'screen';
 
+export type FileStreamingMode = 'standard' | 'original_quality';
+
 export type ParticipantRole = 'owner' | 'partner';
 
 export type PlatformStatus = 'available' | 'waiting_partner' | 'occupied' | 'error';
@@ -68,6 +70,7 @@ export interface Participant {
 
 export interface MediaState {
   mode: MovieMode;
+  fileStreamingMode?: FileStreamingMode;
   videoId?: string; // YouTube video ID
   videoUrl?: string; // Canonical YouTube URL
   currentTime: number;
@@ -130,7 +133,14 @@ export interface SyncMessagePayload {
   | 'emoji-reaction'
   | 'participant-state'
   | 'ping'
-  | 'pong';
+  | 'pong'
+  | 'original-stream-offer'
+  | 'original-stream-accept'
+  | 'original-stream-reject'
+  | 'original-stream-segment-request'
+  | 'original-stream-seek'
+  | 'original-stream-buffer-status'
+  | 'original-stream-error';
   action?: MediaSyncAction;
   mediaState?: Partial<MediaState>;
   eventId?: string;
@@ -141,7 +151,9 @@ export interface SyncMessagePayload {
     size: number;
     type: string;
     duration?: number;
+    streamingMode?: FileStreamingMode;
   };
+  originalStreamPayload?: any;
   chatMessage?: ChatMessage;
   reaction?: { emoji: string; senderName: string };
   participantState?: { isMuted: boolean; isSpeaking: boolean };
