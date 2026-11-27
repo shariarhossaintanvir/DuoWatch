@@ -110,94 +110,94 @@ export const WebRTCDiagnosticsPanel: React.FC<WebRTCDiagnosticsPanelProps> = ({
       {/* Collapsed Pill Button */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border backdrop-blur-md shadow-lg text-[10px] sm:text-[11px] transition-all cursor-pointer ${decision.badgeBg}`}
-        aria-label="Toggle WebRTC Diagnostics Panel"
+        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border backdrop-blur-md shadow-sm text-[10px] sm:text-[11px] transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 outline-none ${decision.badgeBg}`}
+        aria-label="Toggle WebRTC diagnostics panel"
       >
-        <Activity className="w-3 h-3 animate-pulse" />
-        <span className="font-semibold">{decision.status}</span>
-        {rttMs > 0 && <span className="opacity-80">({rttMs}ms)</span>}
-        {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+        <Activity className="w-3 h-3" aria-hidden="true" />
+        <span className="font-medium">{decision.status}</span>
+        {rttMs > 0 && <span className="opacity-80 tabular-nums">({rttMs} ms)</span>}
+        {isExpanded ? <ChevronUp className="w-3 h-3" aria-hidden="true" /> : <ChevronDown className="w-3 h-3" aria-hidden="true" />}
       </button>
 
       {/* Expanded HUD Card */}
       {isExpanded && (
-        <div className="mt-2 w-72 sm:w-80 bg-[#0d1017]/95 border border-[#282d3c] rounded-xl shadow-2xl p-3 text-[11px] text-gray-300 backdrop-blur-md flex flex-col gap-2.5 animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="mt-2 w-72 sm:w-80 bg-zinc-950/95 border border-zinc-800 rounded-xl shadow-2xl p-3 text-[11px] text-zinc-300 backdrop-blur-md flex flex-col gap-2.5 animate-in fade-in slide-in-from-top-1 duration-150">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-gray-800 pb-2">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-100 font-sans">
-              <Radio className="w-3.5 h-3.5 text-amber-400" />
-              <span>WebRTC Media Diagnostics</span>
+          <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-100 font-sans">
+              <Radio className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+              <span>WebRTC diagnostics</span>
             </div>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-400">
-              {isOwner ? 'Host (Sender)' : 'Partner (Receiver)'}
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">
+              {isOwner ? 'Host (sender)' : 'Partner (receiver)'}
             </span>
           </div>
 
-          {/* Decision Tree Status */}
-          <div className="bg-[#141822] border border-[#222838] p-2 rounded-lg flex flex-col gap-1">
+          {/* Decision Status */}
+          <div className="bg-zinc-900 border border-zinc-800 p-2 rounded-lg flex flex-col gap-1">
             <div className="flex items-center gap-1.5">
               {decision.status === 'PLAYBACK_WORKING' ? (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
               ) : (
-                <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
               )}
-              <span className={`font-bold text-xs ${decision.color}`}>{decision.label}</span>
+              <span className={`font-semibold text-xs ${decision.color}`}>{decision.label}</span>
             </div>
-            <p className="text-[10px] text-gray-400 leading-snug">{decision.message}</p>
+            <p className="text-[10px] text-zinc-400 leading-snug">{decision.message}</p>
           </div>
 
           {/* Connection & Network Grid */}
           <div className="grid grid-cols-2 gap-2 text-[10px]">
-            <div className="bg-[#141822] p-1.5 rounded border border-[#222838]">
-              <span className="text-gray-500 block">P2P State</span>
-              <span className="font-semibold text-gray-200 capitalize">{connectionStatus}</span>
+            <div className="bg-zinc-900 p-1.5 rounded border border-zinc-800">
+              <span className="text-zinc-500 block">P2P state</span>
+              <span className="font-medium text-zinc-200 capitalize">{connectionStatus || 'Unavailable'}</span>
             </div>
-            <div className="bg-[#141822] p-1.5 rounded border border-[#222838]">
-              <span className="text-gray-500 block">Round-Trip Time</span>
-              <span className="font-semibold text-gray-200">{rttMs > 0 ? `${rttMs} ms` : 'Measuring...'}</span>
+            <div className="bg-zinc-900 p-1.5 rounded border border-zinc-800">
+              <span className="text-zinc-500 block">Connection RTT</span>
+              <span className="font-medium text-zinc-200 tabular-nums">{rttMs > 0 ? `${rttMs} ms` : 'Unavailable'}</span>
             </div>
-            <div className="bg-[#141822] p-1.5 rounded border border-[#222838]">
-              <span className="text-gray-500 block">Negotiated Codec</span>
-              <span className="font-semibold text-gray-200">{streamStats?.codec || 'Auto (VP8/H.264)'}</span>
+            <div className="bg-zinc-900 p-1.5 rounded border border-zinc-800">
+              <span className="text-zinc-500 block">Negotiated codec</span>
+              <span className="font-medium text-zinc-200">{streamStats?.codec || 'Unavailable'}</span>
             </div>
-            <div className="bg-[#141822] p-1.5 rounded border border-[#222838]">
-              <span className="text-gray-500 block">Security</span>
-              <span className="font-semibold text-emerald-400 flex items-center gap-1">
-                <Shield className="w-2.5 h-2.5" /> DTLS-SRTP
+            <div className="bg-zinc-900 p-1.5 rounded border border-zinc-800">
+              <span className="text-zinc-500 block">Security</span>
+              <span className="font-medium text-emerald-400 flex items-center gap-1">
+                <Shield className="w-2.5 h-2.5" aria-hidden="true" /> DTLS-SRTP
               </span>
             </div>
           </div>
 
           {/* Media Track States */}
-          <div className="bg-[#141822] p-2 rounded-lg border border-[#222838] flex flex-col gap-1 text-[10px]">
-            <span className="text-gray-500 font-semibold mb-0.5">Media Tracks</span>
+          <div className="bg-zinc-900 p-2 rounded-lg border border-zinc-800 flex flex-col gap-1 text-[10px]">
+            <span className="text-zinc-500 font-medium mb-0.5">Media tracks</span>
             {isOwner ? (
               <>
                 <div className="flex justify-between">
-                  <span>Local Video:</span>
-                  <span className={localVideoTrack ? 'text-emerald-400' : 'text-gray-500'}>
-                    {localVideoTrack ? `${localVideoTrack.readyState} (${localVideoTrack.muted ? 'muted' : 'active'})` : 'none'}
+                  <span>Local video:</span>
+                  <span className={localVideoTrack ? 'text-emerald-400' : 'text-zinc-500'}>
+                    {localVideoTrack ? `${localVideoTrack.readyState} (${localVideoTrack.muted ? 'muted' : 'active'})` : 'Unavailable'}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Local Audio:</span>
-                  <span className={localAudioTrack ? 'text-emerald-400' : 'text-gray-500'}>
-                    {localAudioTrack ? `${localAudioTrack.readyState} (${localAudioTrack.muted ? 'muted' : 'active'})` : 'none'}
+                  <span>Local audio:</span>
+                  <span className={localAudioTrack ? 'text-emerald-400' : 'text-zinc-500'}>
+                    {localAudioTrack ? `${localAudioTrack.readyState} (${localAudioTrack.muted ? 'muted' : 'active'})` : 'Unavailable'}
                   </span>
                 </div>
               </>
             ) : (
               <>
                 <div className="flex justify-between">
-                  <span>Remote Video:</span>
-                  <span className={remoteVideoTrack ? 'text-emerald-400' : 'text-gray-500'}>
-                    {remoteVideoTrack ? `${remoteVideoTrack.readyState} (${remoteVideoTrack.muted ? 'muted' : 'active'})` : 'none'}
+                  <span>Remote video:</span>
+                  <span className={remoteVideoTrack ? 'text-emerald-400' : 'text-zinc-500'}>
+                    {remoteVideoTrack ? `${remoteVideoTrack.readyState} (${remoteVideoTrack.muted ? 'muted' : 'active'})` : 'Unavailable'}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Remote Audio:</span>
-                  <span className={remoteAudioTrack ? 'text-emerald-400' : 'text-gray-500'}>
-                    {remoteAudioTrack ? `${remoteAudioTrack.readyState} (${remoteAudioTrack.muted ? 'muted' : 'active'})` : 'none'}
+                  <span>Remote audio:</span>
+                  <span className={remoteAudioTrack ? 'text-emerald-400' : 'text-zinc-500'}>
+                    {remoteAudioTrack ? `${remoteAudioTrack.readyState} (${remoteAudioTrack.muted ? 'muted' : 'active'})` : 'Unavailable'}
                   </span>
                 </div>
               </>
@@ -205,45 +205,53 @@ export const WebRTCDiagnosticsPanel: React.FC<WebRTCDiagnosticsPanelProps> = ({
           </div>
 
           {/* Telemetry Numbers */}
-          <div className="bg-[#141822] p-2 rounded-lg border border-[#222838] flex flex-col gap-1 text-[10px]">
-            <span className="text-gray-500 font-semibold mb-0.5">RTP Stream Metrics</span>
+          <div className="bg-zinc-900 p-2 rounded-lg border border-zinc-800 flex flex-col gap-1 text-[10px]">
+            <span className="text-zinc-500 font-medium mb-0.5">RTP stream metrics</span>
             {isOwner ? (
               <>
                 <div className="flex justify-between">
-                  <span>Frames Sent:</span>
-                  <span className="text-gray-200">{streamStats?.outbound?.framesSent || 0}</span>
+                  <span>Frames sent:</span>
+                  <span className="text-zinc-200 tabular-nums">
+                    {streamStats?.outbound?.framesSent !== undefined ? streamStats.outbound.framesSent.toLocaleString() : 'Unavailable'}
+                  </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Bytes Sent:</span>
-                  <span className="text-gray-200">{((streamStats?.outbound?.bytesSent || 0) / (1024 * 1024)).toFixed(2)} MB</span>
+                  <span>Bytes sent:</span>
+                  <span className="text-zinc-200 tabular-nums">
+                    {streamStats?.outbound?.bytesSent !== undefined ? `${((streamStats.outbound.bytesSent) / (1024 * 1024)).toFixed(2)} MB` : 'Unavailable'}
+                  </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Bitrate:</span>
-                  <span className="text-emerald-400">
-                    {streamStats?.outbound?.bitrateBps ? `${(streamStats.outbound.bitrateBps / 1_000_000).toFixed(2)} Mbps` : '0 Mbps'}
+                  <span>Target bitrate:</span>
+                  <span className="text-emerald-400 tabular-nums">
+                    {streamStats?.outbound?.bitrateBps ? `${(streamStats.outbound.bitrateBps / 1_000_000).toFixed(2)} Mbps` : '5.00 Mbps (target)'}
                   </span>
                 </div>
               </>
             ) : (
               <>
                 <div className="flex justify-between">
-                  <span>Bytes Received:</span>
-                  <span className="text-gray-200">{((streamStats?.inbound?.bytesReceived || 0) / (1024 * 1024)).toFixed(2)} MB</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Frames Decoded:</span>
-                  <span className="text-emerald-400 font-bold">{streamStats?.inbound?.framesDecoded || 0}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Frames Dropped:</span>
-                  <span className={streamStats?.inbound?.framesDropped ? 'text-amber-400' : 'text-gray-400'}>
-                    {streamStats?.inbound?.framesDropped || 0}
+                  <span>Bytes received:</span>
+                  <span className="text-zinc-200 tabular-nums">
+                    {streamStats?.inbound?.bytesReceived !== undefined ? `${((streamStats.inbound.bytesReceived) / (1024 * 1024)).toFixed(2)} MB` : 'Unavailable'}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Bitrate:</span>
-                  <span className="text-emerald-400">
-                    {streamStats?.inbound?.bitrateBps ? `${(streamStats.inbound.bitrateBps / 1_000_000).toFixed(2)} Mbps` : '0 Mbps'}
+                  <span>Frames decoded:</span>
+                  <span className="text-emerald-400 font-semibold tabular-nums">
+                    {streamStats?.inbound?.framesDecoded !== undefined ? streamStats.inbound.framesDecoded.toLocaleString() : 'Unavailable'}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Frames dropped:</span>
+                  <span className={`tabular-nums ${streamStats?.inbound?.framesDropped ? 'text-amber-400' : 'text-zinc-400'}`}>
+                    {streamStats?.inbound?.framesDropped !== undefined ? streamStats.inbound.framesDropped.toLocaleString() : 'Unavailable'}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Measured bitrate:</span>
+                  <span className="text-emerald-400 tabular-nums">
+                    {streamStats?.inbound?.bitrateBps ? `${(streamStats.inbound.bitrateBps / 1_000_000).toFixed(2)} Mbps` : 'Unavailable'}
                   </span>
                 </div>
               </>
@@ -251,43 +259,49 @@ export const WebRTCDiagnosticsPanel: React.FC<WebRTCDiagnosticsPanelProps> = ({
           </div>
 
           {/* HTML5 Video Element State */}
-          <div className="bg-[#141822] p-2 rounded-lg border border-[#222838] flex flex-col gap-1 text-[10px]">
-            <span className="text-gray-500 font-semibold mb-0.5 flex items-center gap-1">
-              <Eye className="w-3 h-3 text-amber-400" />
-              <span>Video Presentation Engine</span>
+          <div className="bg-zinc-900 p-2 rounded-lg border border-zinc-800 flex flex-col gap-1 text-[10px]">
+            <span className="text-zinc-500 font-medium mb-0.5 flex items-center gap-1">
+              <Eye className="w-3 h-3 text-amber-400" aria-hidden="true" />
+              <span>Video presentation engine</span>
             </span>
             <div className="flex justify-between">
-              <span>Presented Frames:</span>
-              <span className={hasPresentedFrames ? 'text-emerald-400 font-bold' : 'text-amber-400'}>
-                {hasPresentedFrames ? 'YES (Rendered)' : 'Pending initial frame'}
+              <span>Presented frames:</span>
+              <span className={hasPresentedFrames ? 'text-emerald-400 font-semibold' : 'text-amber-400'}>
+                {hasPresentedFrames ? 'Rendered' : 'Pending initial frame'}
               </span>
             </div>
             <div className="flex justify-between">
-              <span>Element State:</span>
-              <span className="text-gray-200">
+              <span>Element state:</span>
+              <span className="text-zinc-200">
                 {elementState.isMounted
-                  ? `readyState ${elementState.readyState} • ${elementState.paused ? 'paused' : 'playing'}`
-                  : 'unmounted'}
+                  ? `ReadyState ${elementState.readyState} · ${elementState.paused ? 'Paused' : 'Playing'}`
+                  : 'Unmounted'}
               </span>
             </div>
-            {elementState.videoWidth > 0 && (
-              <div className="flex justify-between">
-                <span>Native Resolution:</span>
-                <span className="text-gray-200">{elementState.videoWidth}×{elementState.videoHeight}</span>
-              </div>
-            )}
+            <div className="flex justify-between">
+              <span>{isOwner ? 'Source resolution:' : 'Received resolution:'}</span>
+              <span className="text-zinc-200 tabular-nums">
+                {isOwner
+                  ? (elementState.videoWidth > 0 ? `${elementState.videoWidth}×${elementState.videoHeight}` : 'Unavailable')
+                  : (streamStats?.inbound?.frameWidth && streamStats?.inbound?.frameHeight
+                      ? `${streamStats.inbound.frameWidth}×${streamStats.inbound.frameHeight}`
+                      : elementState.videoWidth > 0
+                        ? `${elementState.videoWidth}×${elementState.videoHeight}`
+                        : 'Unavailable')}
+              </span>
+            </div>
             {!isOwner && (
               <>
                 <div className="flex justify-between">
-                  <span>Playback Unlocked:</span>
+                  <span>Playback unlocked:</span>
                   <span className={isPlaybackUnlocked ? 'text-emerald-400' : 'text-amber-400'}>
-                    {isPlaybackUnlocked ? 'YES' : 'Awaiting gesture'}
+                    {isPlaybackUnlocked ? 'Unlocked' : 'Awaiting gesture'}
                   </span>
                 </div>
                 {isMutedByPolicy && (
                   <div className="flex justify-between text-amber-400">
-                    <span>Audio State:</span>
-                    <span>Muted by Policy (Tap to unmute)</span>
+                    <span>Audio policy:</span>
+                    <span>Muted by browser (Tap to unmute)</span>
                   </div>
                 )}
               </>

@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { useCinema } from '../../context/CinemaContext';
-import { Upload, Film, AlertTriangle, ShieldCheck, Play, Pause, RotateCcw, Sparkles, Volume2, Cpu } from 'lucide-react';
+import { Upload, Film, AlertTriangle, ShieldCheck, Play, Pause, RotateCcw, Volume2, Cpu } from 'lucide-react';
 import { WebRTCDiagnosticsPanel } from './WebRTCDiagnosticsPanel';
 import { MP4Demuxer } from '../../mp4/mp4Demuxer';
 import type { DemuxedMovieInfo } from '../../mp4/mp4Demuxer';
@@ -851,7 +851,7 @@ export const LocalFilePlayer: React.FC = () => {
     playbackError !== null;
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center bg-black overflow-hidden select-none">
+    <div className="relative w-full h-full flex flex-col items-center justify-center bg-black overflow-hidden select-none min-h-0">
       {/* Real-Time WebRTC Diagnostics Panel for Host & Partner */}
       <WebRTCDiagnosticsPanel
         hasPresentedFrames={hasPresentedFrames}
@@ -864,9 +864,9 @@ export const LocalFilePlayer: React.FC = () => {
 
       {/* OWNER (HOST) VIEW */}
       {isOwner && (
-        <div className="w-full h-full flex flex-col items-center justify-center">
+        <div className="w-full h-full flex flex-col items-center justify-center min-h-0">
           {fileObjectUrl ? (
-            <div className="relative w-full h-full flex items-center justify-center group">
+            <div className="relative w-full h-full flex items-center justify-center group min-h-0">
               <video
                 ref={hostVideoRef}
                 src={fileObjectUrl || undefined}
@@ -895,68 +895,50 @@ export const LocalFilePlayer: React.FC = () => {
                 onPause={() => setIsLocalPlaying(false)}
                 onTimeUpdate={handleHostTimeUpdate}
                 playsInline
-                className="w-full h-full max-h-full object-contain"
+                className="max-w-full max-h-full [@media(max-height:500px)]:max-h-[calc(100dvh-135px)] w-auto h-auto object-contain block m-auto"
               />
 
               {/* Host Quality Badge & Mode Indicator */}
               <div className="absolute top-2 sm:top-4 left-2 sm:left-4 z-20 flex flex-wrap items-center gap-1.5 sm:gap-2">
                 {sourceResolution && (
-                  <div className="pointer-events-none flex items-center gap-1.5 sm:gap-2 bg-[#14161d]/85 backdrop-blur-md border border-[#282d3c] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg shadow-lg text-[10px] sm:text-[11px] font-mono text-gray-300">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                    <span className="font-semibold text-amber-400">
-                      {originalQualityActive ? 'Original Bitstream' : sourceResolution.height >= 1080 ? '1080p Full HD' : `${sourceResolution.height}p`}
-                    </span>
-                    <span className="text-gray-500">•</span>
-                    <span>{sourceResolution.width}×{sourceResolution.height}</span>
-                    {originalQualityActive ? (
-                      <>
-                        <span className="text-gray-500">•</span>
-                        <span className="text-amber-400 font-semibold">Lossless fMP4 (Beta)</span>
-                      </>
-                    ) : streamStats?.outbound?.bitrateBps ? (
-                      <>
-                        <span className="text-gray-500">•</span>
-                        <span className="text-emerald-400">{(streamStats.outbound.bitrateBps / 1_000_000).toFixed(1)} Mbps</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-gray-500">•</span>
-                        <span className="text-emerald-400">5.0 Mbps Target</span>
-                      </>
-                    )}
+                  <div className="pointer-events-none flex items-center gap-1.5 sm:gap-2 bg-zinc-950/80 backdrop-blur-md border border-zinc-800 px-2.5 py-1 rounded-md text-[11px] font-mono text-zinc-300">
+                    <span className="text-zinc-400">Source resolution:</span>
+                    <span className="text-amber-400 font-medium tabular-nums">{sourceResolution.width}×{sourceResolution.height}</span>
+                    <span className="text-zinc-600">·</span>
+                    <span>{originalQualityActive ? 'Original quality (beta)' : sourceResolution.height >= 1080 ? '1080p' : `${sourceResolution.height}p`}</span>
                   </div>
                 )}
 
                 {/* Optional Mode Switcher Pill (if Beta is enabled) */}
                 {isOriginalQualityBetaEnabled && (
-                  <div className="flex items-center bg-[#14161d]/90 backdrop-blur-md border border-[#282d3c] p-0.5 rounded-lg shadow-lg text-[10px] sm:text-[11px]">
+                  <div className="flex items-center bg-zinc-950/80 backdrop-blur-md border border-zinc-800 p-0.5 rounded-lg text-xs">
                     <button
                       onClick={() => handleModeSwitch('standard')}
-                      className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${streamingMode === 'standard' ? 'bg-amber-500 text-black font-semibold' : 'text-gray-400 hover:text-white'}`}
+                      className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${streamingMode === 'standard' ? 'bg-zinc-800 text-zinc-100 font-medium' : 'text-zinc-400 hover:text-zinc-200'}`}
                     >
                       Standard
                     </button>
                     <button
                       onClick={() => handleModeSwitch('original_quality')}
                       disabled={isDemuxing}
-                      className={`px-2.5 py-1 rounded-md flex items-center gap-1 transition-colors cursor-pointer ${streamingMode === 'original_quality' ? 'bg-amber-500 text-black font-semibold' : 'text-gray-400 hover:text-white'}`}
+                      className={`px-2.5 py-1 rounded-md flex items-center gap-1 transition-colors cursor-pointer ${streamingMode === 'original_quality' ? 'bg-zinc-800 text-amber-400 font-medium' : 'text-zinc-400 hover:text-zinc-200'}`}
                     >
-                      <Cpu className="w-3 h-3" />
-                      <span>Original Quality (Beta)</span>
+                      <Cpu className="w-3 h-3" aria-hidden="true" />
+                      <span>Original quality (beta)</span>
                     </button>
                   </div>
                 )}
               </div>
 
               {/* Host Floating Cinema Scrubber Overlay */}
-              <div className="absolute bottom-2 sm:bottom-6 left-2 sm:left-6 right-2 sm:right-6 z-20 bg-[#14161d]/90 backdrop-blur-md border border-[#282d3c] p-2 sm:p-3 rounded-xl shadow-2xl opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2">
+              <div className="absolute bottom-2 sm:bottom-4 left-2 sm:left-4 right-2 sm:right-4 z-20 bg-zinc-950/90 backdrop-blur-md border border-zinc-800 p-2 sm:p-3 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <button
                     onClick={toggleHostPlay}
                     aria-label={isLocalPlaying ? 'Pause video' : 'Play video'}
-                    className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-amber-500 hover:bg-amber-400 text-black flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 flex items-center justify-center transition-colors shrink-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 outline-none"
                   >
-                    {isLocalPlaying ? <Pause className="w-4 h-4 sm:w-5 sm:h-5" /> : <Play className="w-4 h-4 sm:w-5 sm:h-5 ml-0.5" />}
+                    {isLocalPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5 fill-current" />}
                   </button>
 
                   <div className="flex-1 flex flex-col justify-center min-w-0">
@@ -968,58 +950,58 @@ export const LocalFilePlayer: React.FC = () => {
                       value={currentTime}
                       onChange={handleSeek}
                       aria-label="Seek time"
-                      className="w-full accent-amber-500 cursor-pointer h-1.5 bg-gray-700 rounded-lg appearance-none"
+                      className="w-full accent-amber-400 cursor-pointer h-1.5 bg-zinc-800 rounded-lg appearance-none"
                     />
-                    <div className="flex justify-between text-[10px] sm:text-[11px] text-gray-400 font-mono mt-1">
-                      <span>{formatTime(currentTime)}</span>
-                      <span className="truncate max-w-[120px] sm:max-w-[200px] text-gray-300 font-sans">{selectedFileName}</span>
-                      <span>{formatTime(duration)}</span>
+                    <div className="flex justify-between text-[11px] text-zinc-400 font-mono mt-1">
+                      <span className="tabular-nums">{formatTime(currentTime)}</span>
+                      <span className="truncate max-w-[120px] sm:max-w-[200px] text-zinc-300 font-sans">{selectedFileName}</span>
+                      <span className="tabular-nums">{formatTime(duration)}</span>
                     </div>
                   </div>
 
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     aria-label="Change movie file"
-                    className="text-xs text-gray-300 hover:text-white bg-[#1c1f2a] hover:bg-[#282d3c] px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-[#282d3c] flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+                    className="text-xs text-zinc-300 hover:text-white bg-zinc-900 hover:bg-zinc-800 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-zinc-800 flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 outline-none"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Change File</span>
+                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">Change file</span>
                   </button>
                 </div>
               </div>
             </div>
           ) : (
             /* File Picker Empty State */
-            <div className="flex flex-col items-center justify-center p-8 text-center max-w-md">
-              <div className="w-16 h-16 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-6 shadow-xl">
-                <Film className="w-8 h-8" />
+            <div className="flex flex-col items-center justify-center p-6 sm:p-8 text-center max-w-md">
+              <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300 mb-4">
+                <Film className="w-6 h-6" aria-hidden="true" />
               </div>
-              <h3 className="text-xl font-bold text-gray-100 mb-2">Local File Cinema</h3>
-              <p className="text-sm text-gray-400 mb-6 leading-relaxed">
-                Select a video file from your computer to stream directly to your partner in real time over WebRTC. Zero cloud uploads.
+              <h3 className="text-lg font-semibold text-zinc-100 mb-1.5">Local file cinema</h3>
+              <p className="text-xs sm:text-sm text-zinc-400 mb-5 leading-relaxed">
+                Select a video file from your computer to stream directly to your partner in real time. Your local movie file isn’t uploaded to cloud storage.
               </p>
 
               {/* Streaming Mode Selector (when Beta flag is on) */}
               {isOriginalQualityBetaEnabled && (
-                <div className="mb-6 w-full p-3 rounded-xl bg-[#14161d] border border-[#282d3c] flex flex-col gap-2 text-left">
-                  <span className="text-[11px] font-semibold text-gray-300 uppercase tracking-wider">Streaming Engine</span>
+                <div className="mb-5 w-full p-3 rounded-xl bg-zinc-900 border border-zinc-800 flex flex-col gap-2 text-left">
+                  <span className="text-[11px] font-medium text-zinc-400">Streaming mode</span>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => setStreamingMode('standard')}
-                      className={`p-2.5 rounded-lg text-xs font-medium text-left border transition-all cursor-pointer ${streamingMode === 'standard' ? 'border-amber-500/50 bg-amber-500/10 text-amber-300' : 'border-[#282d3c] bg-[#1a1d28] text-gray-400 hover:border-gray-600'}`}
+                      className={`p-2.5 rounded-lg text-xs font-medium text-left border transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 outline-none ${streamingMode === 'standard' ? 'border-zinc-700 bg-zinc-800 text-amber-300' : 'border-zinc-800/80 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700'}`}
                     >
-                      <div className="font-semibold text-gray-200">Standard Sharing</div>
-                      <div className="text-[10px] text-gray-400 mt-0.5">High compatibility (1080p WebRTC captureStream)</div>
+                      <div className="font-medium text-zinc-200">Standard sharing</div>
+                      <div className="text-[10px] text-zinc-400 mt-0.5">High compatibility WebRTC stream</div>
                     </button>
                     <button
                       onClick={() => setStreamingMode('original_quality')}
-                      className={`p-2.5 rounded-lg text-xs font-medium text-left border transition-all cursor-pointer ${streamingMode === 'original_quality' ? 'border-amber-500/50 bg-amber-500/10 text-amber-300' : 'border-[#282d3c] bg-[#1a1d28] text-gray-400 hover:border-gray-600'}`}
+                      className={`p-2.5 rounded-lg text-xs font-medium text-left border transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 outline-none ${streamingMode === 'original_quality' ? 'border-zinc-700 bg-zinc-800 text-amber-300' : 'border-zinc-800/80 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700'}`}
                     >
-                      <div className="flex items-center gap-1.5 font-semibold text-gray-200">
-                        <span>Original Quality</span>
-                        <span className="bg-amber-500/20 text-amber-400 text-[9px] px-1.5 py-0.2 rounded font-mono">BETA</span>
+                      <div className="flex items-center gap-1.5 font-medium text-zinc-200">
+                        <span>Original quality</span>
+                        <span className="bg-zinc-800 text-amber-400 text-[9px] px-1.5 py-0.5 rounded font-mono">BETA</span>
                       </div>
-                      <div className="text-[10px] text-gray-400 mt-0.5">Lossless fMP4 bitstream chunking (Experimental)</div>
+                      <div className="text-[10px] text-zinc-400 mt-0.5">Lossless fMP4 chunk streaming</div>
                     </button>
                   </div>
                 </div>
@@ -1036,15 +1018,15 @@ export const LocalFilePlayer: React.FC = () => {
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={!hasCaptureStreamSupport || isDemuxing}
-                className="bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black font-semibold text-sm px-6 py-3 rounded-lg flex items-center gap-2 transition-colors shadow-lg shadow-amber-500/20 cursor-pointer"
+                className="min-h-[44px] bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-medium text-sm px-5 py-2.5 rounded-xl flex items-center gap-2 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 outline-none"
               >
-                <Upload className="w-4 h-4" />
-                <span>{isDemuxing ? 'Analyzing Movie...' : 'Select Movie File'}</span>
+                <Upload className="w-4 h-4" aria-hidden="true" />
+                <span>{isDemuxing ? 'Analyzing movie...' : 'Select movie file'}</span>
               </button>
 
-              <div className="flex items-center gap-1.5 text-xs text-emerald-400/90 mt-5">
-                <ShieldCheck className="w-4 h-4" />
-                <span>Encrypted P2P Transmit • Never Uploaded to Cloud</span>
+              <div className="flex items-center gap-1.5 text-xs text-zinc-400 mt-4">
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                <span>Direct peer to peer · Your local movie file isn’t uploaded to cloud storage</span>
               </div>
             </div>
           )}
@@ -1053,9 +1035,9 @@ export const LocalFilePlayer: React.FC = () => {
 
       {/* PARTNER (GUEST) VIEW */}
       {!isOwner && (
-        <div className="w-full h-full flex items-center justify-center relative">
+        <div className="w-full h-full flex items-center justify-center relative min-h-0">
           {(originalQualityActive || (remoteMediaStream && remoteMediaStream.getVideoTracks().length > 0)) ? (
-            <div className="w-full h-full flex items-center justify-center relative">
+            <div className="w-full h-full flex items-center justify-center relative min-h-0">
               <video
                 ref={guestVideoRef}
                 autoPlay
@@ -1084,60 +1066,56 @@ export const LocalFilePlayer: React.FC = () => {
                   console.warn('[DuoWatch Diagnostics] Partner video error:', err);
                   setPlaybackError(`Video playback error: ${err}`);
                 }}
-                className="w-full h-full max-h-full object-contain"
+                className="max-w-full max-h-full [@media(max-height:500px)]:max-h-[calc(100dvh-135px)] w-auto h-auto object-contain block m-auto"
               />
 
               {/* Partner Quality Badge */}
-              <div className="absolute top-4 left-4 z-20 pointer-events-none flex items-center gap-2 bg-[#14161d]/85 backdrop-blur-md border border-[#282d3c] px-3 py-1.5 rounded-lg shadow-lg text-[11px] font-mono text-gray-300">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <div className="absolute top-3 left-3 z-20 pointer-events-none flex items-center gap-1.5 bg-zinc-950/80 backdrop-blur-md border border-zinc-800 px-2.5 py-1 rounded-md text-[11px] font-mono text-zinc-300">
+                <span className="text-zinc-400">Received resolution:</span>
                 {originalQualityActive ? (
                   <>
-                    <span className="font-semibold text-amber-400">Original Quality (Beta)</span>
-                    <span className="text-gray-500">•</span>
-                    <span>Lossless Bitstream MSE</span>
+                    <span className="font-medium text-amber-400">Original quality (beta)</span>
+                    <span className="text-zinc-600">·</span>
+                    <span>Lossless fMP4</span>
+                  </>
+                ) : ((streamStats?.inbound?.frameWidth && streamStats?.inbound?.frameHeight) || (guestResolution?.width && guestResolution?.height)) ? (
+                  <>
+                    <span className="text-amber-400 font-medium tabular-nums">
+                      {streamStats?.inbound?.frameWidth || guestResolution?.width}×{streamStats?.inbound?.frameHeight || guestResolution?.height}
+                    </span>
+                    <span className="text-zinc-600">·</span>
+                    <span>
+                      {((streamStats?.inbound?.frameHeight || guestResolution?.height || 0) >= 1080)
+                        ? '1080p'
+                        : `${streamStats?.inbound?.frameHeight || guestResolution?.height}p`}
+                    </span>
                   </>
                 ) : (
-                  <>
-                    <span className="font-semibold text-amber-400">
-                      {((streamStats?.inbound?.frameHeight || guestResolution?.height || 0) >= 1080)
-                        ? '1080p Full HD'
-                        : `${streamStats?.inbound?.frameHeight || guestResolution?.height || 720}p`}
-                    </span>
-                    <span className="text-gray-500">•</span>
-                    <span>
-                      {streamStats?.inbound?.frameWidth || guestResolution?.width || 1920}×{streamStats?.inbound?.frameHeight || guestResolution?.height || 1080}
-                    </span>
-                    {streamStats?.inbound?.bitrateBps ? (
-                      <>
-                        <span className="text-gray-500">•</span>
-                        <span className="text-emerald-400">{(streamStats.inbound.bitrateBps / 1_000_000).toFixed(1)} Mbps</span>
-                      </>
-                    ) : null}
-                  </>
+                  <span className="text-zinc-400 font-medium">Unavailable</span>
                 )}
               </div>
 
               {/* Partner Paused Indicator when Host pauses and stream is unlocked */}
               {!mediaState.isPlaying && isPlaybackUnlocked && !shouldShowOverlay && (
-                <div className="absolute top-4 right-20 z-20 pointer-events-none flex items-center gap-1.5 bg-[#14161d]/85 backdrop-blur-md border border-[#282d3c] px-3 py-1.5 rounded-lg shadow-lg text-[11px] font-mono text-amber-400 animate-in fade-in">
-                  <Pause className="w-3.5 h-3.5" />
-                  <span>Host Paused Cinema</span>
+                <div className="absolute top-3 right-16 z-20 pointer-events-none flex items-center gap-1.5 bg-zinc-950/80 backdrop-blur-md border border-zinc-800 px-2.5 py-1 rounded-md text-[11px] font-mono text-amber-400 animate-in fade-in">
+                  <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Host paused cinema</span>
                 </div>
               )}
 
               {/* Partner Buffering / Muted Stream Indicator */}
               {isStreamMuted && isPlaybackUnlocked && !shouldShowOverlay && !originalQualityActive && (
-                <div className="absolute bottom-4 left-4 z-20 pointer-events-none flex items-center gap-1.5 bg-[#14161d]/85 backdrop-blur-md border border-[#282d3c] px-3 py-1.5 rounded-lg shadow-lg text-[11px] font-mono text-gray-300 animate-in fade-in">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-                  <span>Buffering Stream...</span>
+                <div className="absolute bottom-3 left-3 z-20 pointer-events-none flex items-center gap-2 bg-zinc-950/80 backdrop-blur-md border border-zinc-800 px-2.5 py-1 rounded-md text-[11px] font-mono text-zinc-300 animate-in fade-in">
+                  <span className="w-2 h-2 rounded-full bg-amber-400" aria-hidden="true" />
+                  <span>Buffering stream...</span>
                 </div>
               )}
 
               {/* Non-Blocking Attempting Play Badge */}
               {isAttemptingPlay && !shouldShowOverlay && (
-                <div className="absolute bottom-4 left-4 z-20 pointer-events-none flex items-center gap-2 bg-[#14161d]/90 backdrop-blur-md border border-amber-500/40 px-3 py-1.5 rounded-lg shadow-lg text-[11px] font-mono text-amber-300 animate-in fade-in">
-                  <Film className="w-3.5 h-3.5 animate-spin text-amber-400" />
-                  <span>Connecting to incoming stream...</span>
+                <div className="absolute bottom-3 left-3 z-20 pointer-events-none flex items-center gap-2 bg-zinc-950/90 backdrop-blur-md border border-zinc-800 px-2.5 py-1 rounded-md text-[11px] font-mono text-amber-300 animate-in fade-in">
+                  <Film className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                  <span>Connecting to stream...</span>
                 </div>
               )}
 
@@ -1145,60 +1123,60 @@ export const LocalFilePlayer: React.FC = () => {
               {isMutedByPolicy && isPlaybackUnlocked && !shouldShowOverlay && (
                 <button
                   onClick={handleUnmuteGesture}
-                  className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs px-4 py-2 rounded-full shadow-2xl flex items-center gap-2 cursor-pointer transition-transform hover:scale-105 active:scale-95 animate-bounce"
+                  className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 min-h-[44px] bg-amber-500 hover:bg-amber-400 text-zinc-950 font-medium text-xs px-5 py-2.5 rounded-xl shadow-lg flex items-center gap-2 cursor-pointer transition-colors focus-visible:ring-2 focus-visible:ring-amber-400 outline-none"
                   aria-label="Tap to unmute movie audio"
                 >
-                  <Volume2 className="w-4 h-4" />
-                  <span>Tap to Unmute Audio</span>
+                  <Volume2 className="w-4 h-4" aria-hidden="true" />
+                  <span>Tap to unmute audio</span>
                 </button>
               )}
 
               {/* Action Overlay: Only for initial user gesture requirement or playback errors */}
               {shouldShowOverlay && (
-                <div className="absolute inset-0 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-30 animate-in fade-in duration-200">
-                  <div className="w-16 h-16 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-4 shadow-xl">
-                    <Film className={`w-8 h-8 ${isAttemptingPlay ? 'animate-spin' : 'animate-pulse'}`} />
+                <div className="absolute inset-0 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-30 animate-in fade-in duration-150">
+                  <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300 mb-3">
+                    <Film className="w-6 h-6" aria-hidden="true" />
                   </div>
 
                   {playbackError ? (
                     <>
-                      <div className="flex items-center gap-2 text-red-400 mb-2 font-semibold text-sm">
-                        <AlertTriangle className="w-4 h-4" />
-                        <span>Playback Issue</span>
+                      <div className="flex items-center gap-1.5 text-red-400 mb-2 font-medium text-sm">
+                        <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Playback issue</span>
                       </div>
-                      <p className="text-xs text-gray-400 mb-4 max-w-sm leading-relaxed">
+                      <p className="text-xs text-zinc-400 mb-4 max-w-sm leading-relaxed">
                         {playbackError}
                       </p>
                       <button
                         onClick={handlePartnerPlay}
                         disabled={isAttemptingPlay}
-                        className="bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black font-semibold text-xs px-6 py-3 rounded-lg shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
+                        className="min-h-[40px] bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 text-amber-400 border border-zinc-700 font-medium text-xs px-5 py-2 rounded-xl transition-colors flex items-center gap-2 cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 outline-none"
                       >
-                        <RotateCcw className="w-4 h-4" />
-                        Retry Playback
+                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Retry playback</span>
                       </button>
                     </>
                   ) : (
                     <>
-                      <h4 className="text-base font-bold text-gray-100 mb-1">
-                        {originalQualityActive ? 'Incoming Original Quality Stream' : 'Incoming Movie Stream'}
+                      <h4 className="text-sm font-semibold text-zinc-100 mb-1">
+                        {originalQualityActive ? 'Incoming original quality stream' : 'Incoming movie stream'}
                       </h4>
-                      <p className="text-xs text-gray-400 mb-5 max-w-xs leading-relaxed">
+                      <p className="text-xs text-zinc-400 mb-5 max-w-xs leading-relaxed">
                         {originalQualityActive
-                          ? 'Host is streaming in Original Quality (Beta). Tap below to begin synchronized lossless video & audio playback.'
-                          : 'Host is streaming a video file. Tap below to start synchronized Full HD video and audio playback.'}
+                          ? 'Host is streaming in original quality. Tap below to begin synchronized playback.'
+                          : 'Host is streaming a video file. Tap below to begin synchronized playback.'}
                       </p>
                       <button
                         onClick={handlePartnerPlay}
                         disabled={isAttemptingPlay}
-                        className="bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-black font-semibold text-sm px-6 py-3 rounded-lg shadow-lg shadow-amber-500/20 transition-colors flex items-center gap-2 cursor-pointer"
+                        className="min-h-[44px] bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-zinc-950 font-medium text-sm px-6 py-2.5 rounded-xl transition-colors flex items-center gap-2 cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 outline-none"
                       >
-                        <Play className="w-4 h-4 fill-current" />
-                        <span>{isAttemptingPlay ? 'Starting Video...' : 'Click to Play Video & Audio'}</span>
+                        <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                        <span>{isAttemptingPlay ? 'Starting video...' : 'Start playback'}</span>
                       </button>
-                      <div className="flex items-center gap-1.5 text-[11px] text-emerald-400/90 mt-4 font-mono">
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        <span>{originalQualityActive ? 'WebRTC DataChannel • Lossless fMP4' : 'DTLS-SRTP P2P Encrypted Stream'}</span>
+                      <div className="flex items-center gap-1.5 text-[11px] text-zinc-400 mt-4 font-mono">
+                        <ShieldCheck className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                        <span>{originalQualityActive ? 'WebRTC DataChannel · Lossless fMP4' : 'Encrypted direct peer stream'}</span>
                       </div>
                     </>
                   )}
@@ -1206,13 +1184,13 @@ export const LocalFilePlayer: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center p-8 text-center max-w-sm">
-              <div className="w-14 h-14 rounded-xl bg-[#14161d] border border-[#282d3c] flex items-center justify-center text-amber-400 mb-4 animate-pulse">
-                <Film className="w-6 h-6" />
+            <div className="flex flex-col items-center justify-center p-6 sm:p-8 text-center max-w-sm">
+              <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 mb-3">
+                <Film className="w-6 h-6" aria-hidden="true" />
               </div>
-              <h3 className="text-base font-semibold text-gray-200 mb-1">Waiting for Host Video</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                The cinema host is selecting a local video file. The stream will begin automatically once playback starts.
+              <h3 className="text-sm font-semibold text-zinc-200 mb-1">Waiting for host video</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                The cinema host is selecting a movie file. The stream will begin automatically once playback starts.
               </p>
             </div>
           )}
@@ -1221,8 +1199,8 @@ export const LocalFilePlayer: React.FC = () => {
 
       {/* Error Banner */}
       {streamError && (
-        <div className="absolute top-4 left-4 right-4 z-30 max-w-md mx-auto bg-red-950/90 border border-red-500/40 backdrop-blur-md p-3 rounded-lg text-xs text-red-200 flex items-start gap-2 shadow-xl">
-          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+        <div className="absolute top-4 left-4 right-4 z-30 max-w-md mx-auto bg-zinc-900/95 border border-red-500/40 p-3 rounded-xl text-xs text-red-200 flex items-start gap-2 shadow-xl" role="alert">
+          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{streamError}</span>
         </div>
       )}
