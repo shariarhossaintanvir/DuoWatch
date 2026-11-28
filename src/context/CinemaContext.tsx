@@ -41,7 +41,7 @@ interface CinemaContextValue {
   openShareModal: () => void;
   closeShareModal: () => void;
   joinSession: (session: RoomSession, displayName: string) => Promise<boolean>;
-  leaveRoom: () => void;
+  leaveRoom: () => Promise<boolean>;
   changeMovieMode: (mode: MovieMode) => void;
   updateMediaState: (update: Partial<MediaState> & { action?: MediaSyncAction }) => void;
   playMedia: () => void;
@@ -470,18 +470,11 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
   }, [session, myParticipantId]);
 
-  // Leave room and cleanup
-  const leaveRoom = useCallback(() => {
-    if (sessionRef.current) {
-      if (sessionRef.current.sessionToken) {
-        if (sessionRef.current.role === 'owner') {
-          RoomService.endRoom(sessionRef.current.roomCode, myParticipantId, sessionRef.current.sessionToken);
-        } else {
-          RoomService.leaveRoom(sessionRef.current.roomCode, myParticipantId, sessionRef.current.sessionToken);
-        }
-      }
-      RoomService.clearSession(sessionRef.current.roomCode);
-    }
+  // Leave room and cleanup: await authorized leave/end RPC before resolving so availability is immediately accurate
+  const leaveRoom = useCallback(async (): Promise<boolean> => {
+    const activeSession = sessionRef.current;
+    sessionRef.current = null;
+
     if (localMediaStreamRef.current) {
       localMediaStreamRef.current.getTracks().forEach(t => t.stop());
       localMediaStreamRef.current = null;
@@ -505,6 +498,17 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setConnectionStatus('idle');
     setChatMessages([]);
     setReactions([]);
+
+    if (activeSession) {
+      RoomService.clearSession(activeSession.roomCode);
+      if (activeSession.sessionToken) {
+        if (activeSession.role === 'owner') {
+          return await RoomService.endRoom(activeSession.roomCode, myParticipantId, activeSession.sessionToken);
+        }
+        return await RoomService.leaveRoom(activeSession.roomCode, myParticipantId, activeSession.sessionToken);
+      }
+    }
+    return false;
   }, [myParticipantId, setSession]);
 
   // Mode change (Owner authoritative)

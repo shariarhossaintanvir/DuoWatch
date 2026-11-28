@@ -851,7 +851,7 @@ export const LocalFilePlayer: React.FC = () => {
     playbackError !== null;
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center bg-black overflow-hidden select-none min-h-0">
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black overflow-hidden select-none min-h-0">
       {/* Real-Time WebRTC Diagnostics Panel for Host & Partner */}
       <WebRTCDiagnosticsPanel
         hasPresentedFrames={hasPresentedFrames}
@@ -895,7 +895,7 @@ export const LocalFilePlayer: React.FC = () => {
                 onPause={() => setIsLocalPlaying(false)}
                 onTimeUpdate={handleHostTimeUpdate}
                 playsInline
-                className="max-w-full max-h-full [@media(max-height:500px)]:max-h-[calc(100dvh-135px)] w-auto h-auto object-contain block m-auto"
+                className="max-w-full max-h-full w-auto h-auto object-contain block m-auto"
               />
 
               {/* Host Quality Badge & Mode Indicator */}
@@ -1066,7 +1066,7 @@ export const LocalFilePlayer: React.FC = () => {
                   console.warn('[DuoWatch Diagnostics] Partner video error:', err);
                   setPlaybackError(`Video playback error: ${err}`);
                 }}
-                className="max-w-full max-h-full [@media(max-height:500px)]:max-h-[calc(100dvh-135px)] w-auto h-auto object-contain block m-auto"
+                className="max-w-full max-h-full w-auto h-auto object-contain block m-auto"
               />
 
               {/* Partner Quality Badge */}

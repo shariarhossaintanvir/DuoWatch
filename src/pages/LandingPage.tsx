@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { 
-  Film, 
-  Monitor, 
-  ShieldCheck, 
-  Users, 
-  Lock, 
-  ArrowRight, 
-  Play, 
+import {
+  Film,
+  Monitor,
+  ShieldCheck,
+  Users,
+  Lock,
+  ArrowRight,
+  Play,
   AlertCircle
 } from 'lucide-react';
 import { YoutubeIcon } from '../components/common/YoutubeIcon';
@@ -22,29 +22,36 @@ export const LandingPage: React.FC = () => {
   const [quickRoomCode, setQuickRoomCode] = useState<string>('');
   const [joinError, setJoinError] = useState<string | null>(null);
   const [platformAvailability, setPlatformAvailability] = useState<PlatformAvailability | null>(null);
+  const latestReqIdRef = React.useRef<number>(0);
 
   const checkAvailability = () => {
+    const reqId = ++latestReqIdRef.current;
     RoomService.checkPlatformAvailability()
-      .then((res) => setPlatformAvailability(res))
+      .then((res) => {
+        if (reqId === latestReqIdRef.current) setPlatformAvailability(res);
+      })
       .catch((err) => {
-        setPlatformAvailability({
-          success: false,
-          isAvailable: false,
-          status: 'error',
-          activeParticipants: 0,
-          error: err?.message || 'Platform availability check failed.',
-        });
+        if (reqId === latestReqIdRef.current) {
+          setPlatformAvailability({
+            success: false,
+            isAvailable: false,
+            status: 'error',
+            activeParticipants: 0,
+            error: err?.message || 'Platform availability check failed.',
+          });
+        }
       });
   };
 
   useEffect(() => {
     let mounted = true;
+    const initialReqId = ++latestReqIdRef.current;
     RoomService.checkPlatformAvailability()
       .then((res) => {
-        if (mounted) setPlatformAvailability(res);
+        if (mounted && initialReqId === latestReqIdRef.current) setPlatformAvailability(res);
       })
       .catch((err) => {
-        if (mounted) {
+        if (mounted && initialReqId === latestReqIdRef.current) {
           setPlatformAvailability({
             success: false,
             isAvailable: false,
@@ -55,18 +62,25 @@ export const LandingPage: React.FC = () => {
         }
       });
 
-    const interval = window.setInterval(() => {
+    const refresh = () => {
       if (typeof document !== 'undefined' && document.hidden) return;
+      const reqId = ++latestReqIdRef.current;
       RoomService.checkPlatformAvailability()
         .then((res) => {
-          if (mounted) setPlatformAvailability(res);
+          if (mounted && reqId === latestReqIdRef.current) setPlatformAvailability(res);
         })
         .catch(() => { });
-    }, 30000);
+    };
+
+    const interval = window.setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
 
     return () => {
       mounted = false;
       window.clearInterval(interval);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
     };
   }, []);
 
@@ -90,9 +104,9 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col justify-between selection:bg-amber-400 selection:text-zinc-950 overflow-x-clip font-sans antialiased">
-      <SEO 
-        title="DuoWatch: Private Watch Party for Two" 
-        description="High-fidelity private watch party theater for exactly two people. Synchronized YouTube, P2P local file video streaming, and screen sharing." 
+      <SEO
+        title="DuoWatch: Private Watch Party for Two"
+        description="High-fidelity private watch party theater for exactly two people. Synchronized YouTube, P2P local file video streaming, and screen sharing."
         path="/"
       />
 

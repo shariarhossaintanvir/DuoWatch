@@ -18,12 +18,15 @@ export const OccupiedWaitingScreen: React.FC<OccupiedWaitingScreenProps> = ({
   const [isChecking, setIsChecking] = useState<boolean>(false);
   const [lastChecked, setLastChecked] = useState<Date>(() => new Date());
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const latestReqIdRef = React.useRef<number>(0);
 
   const performCheck = useCallback(async () => {
+    const reqId = ++latestReqIdRef.current;
     setIsChecking(true);
     setErrorMessage(null);
     try {
       const res = await RoomService.checkPlatformAvailability();
+      if (reqId !== latestReqIdRef.current) return;
       setAvailability(res);
       setLastChecked(new Date());
       if (res.isAvailable) {
@@ -34,22 +37,32 @@ export const OccupiedWaitingScreen: React.FC<OccupiedWaitingScreenProps> = ({
         }
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Unable to refresh availability. Please try again.');
+      if (reqId === latestReqIdRef.current) {
+        setErrorMessage(err.message || 'Unable to refresh availability. Please try again.');
+      }
     } finally {
-      setIsChecking(false);
+      if (reqId === latestReqIdRef.current) {
+        setIsChecking(false);
+      }
     }
   }, [navigate, onAvailable]);
 
   // Low-frequency polling: every 30s to respect Supabase Free Tier quotas
   // Pauses automatically when tab/document is hidden
   useEffect(() => {
-    const interval = window.setInterval(() => {
+    const handleRefresh = () => {
       if (typeof document !== 'undefined' && document.hidden) return;
       performCheck();
-    }, 30000);
+    };
+
+    const interval = window.setInterval(handleRefresh, 30000);
+    window.addEventListener('focus', handleRefresh);
+    document.addEventListener('visibilitychange', handleRefresh);
 
     return () => {
       window.clearInterval(interval);
+      window.removeEventListener('focus', handleRefresh);
+      document.removeEventListener('visibilitychange', handleRefresh);
     };
   }, [performCheck]);
 

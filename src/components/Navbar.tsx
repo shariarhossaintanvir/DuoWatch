@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useCinema } from '../context/CinemaContext';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { ParticipantCard } from './room/ParticipantCard';
-import { 
-  Film, 
-  MessageSquare, 
-  LogOut, 
-  Sliders, 
-  Lightbulb, 
-  LightbulbOff, 
+import {
+  Film,
+  MessageSquare,
+  LogOut,
+  Sliders,
+  Lightbulb,
+  LightbulbOff,
   Share2,
   Menu,
   X,
@@ -25,19 +25,20 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ onToggleChat, isChatOpen }) => {
-  const { 
-    session, 
-    leaveRoom, 
-    openSettings, 
-    openShareModal, 
-    cinemaLights, 
+  const {
+    session,
+    leaveRoom,
+    openSettings,
+    openShareModal,
+    cinemaLights,
     toggleCinemaLights,
-    chatMessages 
+    chatMessages
   } = useCinema();
 
   const navigate = useNavigate();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
+  const isLeavingRef = React.useRef<boolean>(false);
 
   // Close mobile menu on route change
   useEffect(() => {
@@ -55,22 +56,31 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleChat, isChatOpen }) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isMobileMenuOpen]);
 
-  const handleLeave = () => {
+  const handleLeave = async () => {
+    if (isLeavingRef.current) return;
     const isOwner = session?.role === 'owner';
     const confirmMsg = isOwner
       ? 'Ending this watch party will terminate the private room and release the platform for new viewers. Are you sure you want to end this session?'
       : 'Are you sure you want to leave this private cinema session?';
     if (window.confirm(confirmMsg)) {
-      leaveRoom();
-      navigate('/');
+      isLeavingRef.current = true;
+      try {
+        const confirmed = await leaveRoom();
+        if (!confirmed) {
+          window.alert('Your local session has closed, but server-side cleanup could not be confirmed. Availability will update when the server confirms cleanup or inactive participant leases expire. An active participant may keep the room open.');
+        }
+        navigate('/');
+      } finally {
+        isLeavingRef.current = false;
+      }
     }
   };
 
   return (
     <header className="w-full bg-zinc-950 border-b border-zinc-800/80 px-3 sm:px-6 py-2.5 [@media(max-height:500px)]:py-1 [@media(max-height:500px)]:px-3 flex items-center justify-between z-30 select-none relative font-sans">
       {/* Brand Logo */}
-      <Link 
-        to="/" 
+      <Link
+        to="/"
         onClick={() => setIsMobileMenuOpen(false)}
         className="flex items-center gap-2.5 group shrink-0 focus-visible:ring-2 focus-visible:ring-amber-400 rounded-lg outline-none"
       >
@@ -125,11 +135,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleChat, isChatOpen }) => {
                 onClick={onToggleChat}
                 title="Toggle chat sidebar"
                 aria-label="Toggle chat sidebar"
-                className={`relative p-2 rounded-lg border transition-colors focus-visible:ring-2 focus-visible:ring-amber-400 outline-none min-w-[36px] min-h-[36px] flex items-center justify-center ${
-                  isChatOpen
-                    ? 'bg-amber-500 text-zinc-950 border-amber-500 font-medium'
-                    : 'text-zinc-400 hover:text-zinc-100 bg-zinc-900 border-zinc-800'
-                }`}
+                className={`relative p-2 rounded-lg border transition-colors focus-visible:ring-2 focus-visible:ring-amber-400 outline-none min-w-[36px] min-h-[36px] flex items-center justify-center ${isChatOpen
+                  ? 'bg-amber-500 text-zinc-950 border-amber-500 font-medium'
+                  : 'text-zinc-400 hover:text-zinc-100 bg-zinc-900 border-zinc-800'
+                  }`}
               >
                 <MessageSquare className="w-4 h-4" aria-hidden="true" />
                 {chatMessages.length > 0 && !isChatOpen && (
@@ -162,34 +171,34 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleChat, isChatOpen }) => {
           <>
             {/* Desktop Navigation Links */}
             <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-zinc-400 mr-2" aria-label="Main navigation">
-              <Link 
-                to="/" 
+              <Link
+                to="/"
                 className={`transition-colors hover:text-zinc-100 focus-visible:ring-2 focus-visible:ring-amber-400 rounded outline-none ${location.pathname === '/' ? 'text-amber-400 font-semibold' : ''}`}
               >
                 Home
               </Link>
-              <Link 
-                to="/join" 
+              <Link
+                to="/join"
                 className={`transition-colors hover:text-zinc-100 focus-visible:ring-2 focus-visible:ring-amber-400 rounded outline-none ${location.pathname === '/join' ? 'text-amber-400 font-semibold' : ''}`}
               >
                 Join room
               </Link>
-              <Link 
-                to="/privacy" 
+              <Link
+                to="/privacy"
                 className={`transition-colors hover:text-zinc-100 focus-visible:ring-2 focus-visible:ring-amber-400 rounded outline-none ${location.pathname === '/privacy' ? 'text-amber-400 font-semibold' : ''}`}
               >
                 Privacy policy
               </Link>
-              <Link 
-                to="/terms" 
+              <Link
+                to="/terms"
                 className={`transition-colors hover:text-zinc-100 focus-visible:ring-2 focus-visible:ring-amber-400 rounded outline-none ${location.pathname === '/terms' ? 'text-amber-400 font-semibold' : ''}`}
               >
                 Terms and conditions
               </Link>
             </nav>
 
-            <Link 
-              to="/create" 
+            <Link
+              to="/create"
               className="hidden sm:inline-flex bg-amber-500 hover:bg-amber-400 active:bg-amber-500 text-zinc-950 font-medium text-xs px-3.5 py-1.5 rounded-lg transition-colors items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-amber-400 outline-none min-h-[34px]"
             >
               <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
@@ -214,24 +223,23 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleChat, isChatOpen }) => {
       {!session && isMobileMenuOpen && (
         <>
           {/* Backdrop */}
-          <div 
+          <div
             onClick={() => setIsMobileMenuOpen(false)}
             className="md:hidden fixed inset-0 top-[49px] bg-black/80 z-40 transition-opacity"
             aria-hidden="true"
           />
 
           {/* Drawer Menu */}
-          <div 
+          <div
             className="md:hidden absolute top-full left-0 right-0 bg-zinc-950 border-b border-zinc-800 p-4 flex flex-col gap-2 z-50 text-left"
           >
             <Link
               to="/"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                location.pathname === '/'
-                  ? 'bg-zinc-900 text-amber-400 border border-zinc-800'
-                  : 'text-zinc-300 hover:bg-zinc-900 hover:text-white'
-              }`}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${location.pathname === '/'
+                ? 'bg-zinc-900 text-amber-400 border border-zinc-800'
+                : 'text-zinc-300 hover:bg-zinc-900 hover:text-white'
+                }`}
             >
               <Home className="w-4 h-4 text-amber-400" aria-hidden="true" />
               <span>Home</span>
@@ -240,11 +248,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleChat, isChatOpen }) => {
             <Link
               to="/join"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                location.pathname === '/join'
-                  ? 'bg-zinc-900 text-amber-400 border border-zinc-800'
-                  : 'text-zinc-300 hover:bg-zinc-900 hover:text-white'
-              }`}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${location.pathname === '/join'
+                ? 'bg-zinc-900 text-amber-400 border border-zinc-800'
+                : 'text-zinc-300 hover:bg-zinc-900 hover:text-white'
+                }`}
             >
               <Users className="w-4 h-4 text-zinc-400" aria-hidden="true" />
               <span>Join room</span>
@@ -263,11 +270,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleChat, isChatOpen }) => {
               <Link
                 to="/privacy"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                  location.pathname === '/privacy' 
-                    ? 'text-amber-400 font-semibold' 
-                    : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
-                }`}
+                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${location.pathname === '/privacy'
+                  ? 'text-amber-400 font-semibold'
+                  : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
+                  }`}
               >
                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Privacy policy</span>
@@ -276,11 +282,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleChat, isChatOpen }) => {
               <Link
                 to="/terms"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                  location.pathname === '/terms' 
-                    ? 'text-amber-400 font-semibold' 
-                    : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
-                }`}
+                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${location.pathname === '/terms'
+                  ? 'text-amber-400 font-semibold'
+                  : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
+                  }`}
               >
                 <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Terms and conditions</span>

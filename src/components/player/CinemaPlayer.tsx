@@ -37,7 +37,7 @@ export const CinemaPlayer: React.FC = () => {
   return (
     <div
       ref={playerContainerRef}
-      className={`relative w-full flex-1 flex flex-col bg-black rounded-xl overflow-hidden border transition-colors duration-300 min-h-0 [@media(max-height:500px)]:max-h-[calc(100dvh-88px)] [@media(max-height:500px)]:rounded-none sm:[@media(max-height:500px)]:rounded-lg ${cinemaLights ? 'border-zinc-800' : 'border-zinc-900'
+      className={`relative w-full flex-1 flex flex-col bg-black rounded-xl overflow-hidden border transition-colors duration-300 min-h-0 [@media(max-height:500px)]:rounded-none sm:[@media(max-height:500px)]:rounded-lg ${cinemaLights ? 'border-zinc-800' : 'border-zinc-900'
         }`}
     >
       {/* Main Video Viewport - Preserves native aspect ratio with black letterbox padding only where required */}
@@ -64,7 +64,7 @@ export const CinemaPlayer: React.FC = () => {
       </div>
 
       {/* Cinema Player Controls */}
-      <div className="w-full shrink-0 [@media(max-height:500px)]:[&>div]:flex-nowrap [@media(max-height:500px)]:[&>div]:py-0.5 [@media(max-height:500px)]:[&>div]:px-2.5 [@media(max-height:500px)]:[&>div]:gap-1.5 [&_button]:min-w-[36px] [&_button]:min-h-[36px] [&_button]:flex [&_button]:items-center [&_button]:justify-center">
+      <div className="w-full shrink-0 [@media(max-height:500px)]:[&>div]:py-1 [@media(max-height:500px)]:[&>div]:px-2 [@media(max-height:500px)]:[&>div]:gap-1.5 [&_button]:min-w-[36px] [&_button]:min-h-[36px] [&_button]:flex [&_button]:items-center [&_button]:justify-center">
         <PlayerControls
           onToggleFullscreen={toggleFullscreen}
           isFullscreen={isFullscreen}

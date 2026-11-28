@@ -44,9 +44,9 @@ export const CinemaRoomPage: React.FC = () => {
   if (isRestoring) {
     return (
       <div className="min-h-screen bg-[#0b0c10] flex flex-col items-center justify-center text-gray-400 p-4">
-        <SEO 
-          title="Restoring Session | DuoWatch" 
-          description="Restoring your private watch party session..." 
+        <SEO
+          title="Restoring Session | DuoWatch"
+          description="Restoring your private watch party session..."
         />
         <Loader2 className="w-8 h-8 animate-spin text-amber-500 mb-3" />
         <p className="text-xs">Restoring room session...</p>
@@ -58,9 +58,9 @@ export const CinemaRoomPage: React.FC = () => {
   if (!session) {
     return (
       <div className="min-h-screen bg-[#0b0c10] flex flex-col items-center justify-center p-4 text-center selection:bg-amber-500 selection:text-black">
-        <SEO 
-          title={`Cinema Room ${roomCode || ''} | DuoWatch`} 
-          description={`Room ${roomCode || ''} is protected. Enter the invitation passcode to join this private room.`} 
+        <SEO
+          title={`Cinema Room ${roomCode || ''} | DuoWatch`}
+          description={`Room ${roomCode || ''} is protected. Enter the invitation passcode to join this private room.`}
         />
         <div className="bg-[#14161d] border border-[#282d3c] p-6 sm:p-7 rounded-xl max-w-md w-full shadow-xl">
           <h1 className="text-xl font-bold text-gray-100 mb-2 font-['Outfit']">Private Watch Room</h1>
@@ -88,33 +88,32 @@ export const CinemaRoomPage: React.FC = () => {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col transition-colors duration-500 overflow-x-hidden ${
-      cinemaLights ? 'bg-[#040507]' : 'bg-[#0b0c10]'
-    }`}>
-      <SEO 
-        title={`Cinema Room: ${session.roomName || roomCode} | DuoWatch`} 
-        description="Private watch party room on DuoWatch. Synchronized YouTube playback, P2P video stream, and private chat for two." 
+    <div className={`min-h-dvh [@media(max-height:500px)]:h-dvh [@media(max-height:500px)]:min-h-0 flex flex-col transition-colors duration-500 overflow-x-hidden ${cinemaLights ? 'bg-[#040507]' : 'bg-[#0b0c10]'
+      }`}>
+      <SEO
+        title={`Cinema Room: ${session.roomName || roomCode} | DuoWatch`}
+        description="Private watch party room on DuoWatch. Synchronized YouTube playback, P2P video stream, and private chat for two."
       />
 
       {/* Navbar with chat toggle */}
-      <div className={`transition-opacity duration-500 ${cinemaLights ? 'opacity-40 hover:opacity-100' : 'opacity-100'}`}>
-        <Navbar 
-          onToggleChat={() => setIsChatOpen(prev => !prev)} 
-          isChatOpen={isChatOpen} 
+      <div className={`shrink-0 transition-opacity duration-500 ${cinemaLights ? 'opacity-40 hover:opacity-100' : 'opacity-100'}`}>
+        <Navbar
+          onToggleChat={() => setIsChatOpen(prev => !prev)}
+          isChatOpen={isChatOpen}
         />
       </div>
 
       {/* Main Theater Layout */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden relative min-h-0">
         {/* Cinema Screen Container */}
-        <div className="flex-1 flex flex-col p-2 sm:p-4 md:p-5 overflow-hidden">
+        <div className="flex-1 flex flex-col p-2 sm:p-4 md:p-5 [@media(max-height:500px)]:p-1.5 overflow-hidden min-h-0">
           <CinemaPlayer />
         </div>
 
         {/* Collapsible Chat & Reactions Sidebar */}
-        <ChatSidebar 
-          isOpen={isChatOpen} 
-          onClose={() => setIsChatOpen(false)} 
+        <ChatSidebar
+          isOpen={isChatOpen}
+          onClose={() => setIsChatOpen(false)}
         />
       </div>
 
